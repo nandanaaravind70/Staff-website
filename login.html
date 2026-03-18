@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chennai EB Staff - TANGEDCO</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/8/84/TANGEDCO_Logo.png/220px-TANGEDCO_Logo.png" alt="TANGEDCO Logo" class="logo">
+                <h2>⚡ Chennai EB Staff Portal</h2>
+                <p>Tamil Nadu Generation and Distribution Corporation - Chennai Region</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label>👤 Staff ID</label>
+                    <input type="text" id="username" placeholder="Enter your staff ID" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>🔑 Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>📍 Your Assigned Area</label>
+                    <select id="assignedArea" required>
+                        <option value="">-- Select Your Area --</option>
+                        <option value="Egmore">Egmore</option>
+                        <option value="Tondiarpet">Tondiarpet</option>
+                        <option value="Mylapore">Mylapore</option>
+                        <option value="Chetpet">Chetpet</option>
+                        <option value="Nungambakkam">Nungambakkam</option>
+                        <option value="Purasaiwalkam">Purasaiwalkam</option>
+                        <option value="Royapuram">Royapuram</option>
+                        <option value="Kasimedu">Kasimedu</option>
+                        <option value="Kilpauk">Kilpauk</option>
+                        <option value="Kellys">Kellys</option>
+                        <option value="Anna Nagar">Anna Nagar</option>
+                        <option value="Adyar">Adyar</option>
+                        <option value="Velachery">Velachery</option>
+                        <option value="Guindy">Guindy</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>👥 Department</label>
+                    <select id="department" required>
+                        <option value="">-- Select Department --</option>
+                        <option value="operation">Operation & Maintenance</option>
+                        <option value="technical">Technical Team</option>
+                        <option value="supervisor">Supervisor</option>
+                        <option value="field">Field Staff</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="login-btn">🔐 Login to Dashboard</button>
+                
+                <div class="login-footer">
+                    <p>Demo Credentials: Any ID / Password</p>
+                    <p style="font-size: 12px;">Chennai Region Staff Only</p>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Set district for this staff website
+        const STAFF_DISTRICT = "Chennai";
+    </script>
+    <script src="script.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js');
+        });
+      }
+    </script>
+</body>
+</html>

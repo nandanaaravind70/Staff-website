@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chennai EB Staff Dashboard - TANGEDCO</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div class="staff-header">
+        <div class="header-left">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/8/84/TANGEDCO_Logo.png/220px-TANGEDCO_Logo.png" alt="Logo" class="small-logo">
+            <h2>⚡ Chennai EB Staff Control Panel</h2>
+        </div>
+        <div class="header-right">
+            <div class="staff-info">
+                <span id="staffName" class="staff-badge">Staff:</span>
+            </div>
+            <button onclick="logout()" class="logout-btn">🚪 Logout</button>
+        </div>
+    </div>
+    
+    <div class="dashboard-container">
+        <!-- Stats Cards -->
+        <div class="stats-container">
+            <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <h3>Total Reports</h3>
+                    <p id="totalReports">0</p>
+                </div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <h3>Pending</h3>
+                    <p id="pendingCount">0</p>
+                </div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-info">
+                    <h3>In Progress</h3>
+                    <p id="progressCount">0</p>
+                </div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>Completed</h3>
+                    <p id="completedCount">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label>Filter by Area:</label>
+                <select id="filterArea" onchange="filterReports()">
+                    <option value="all">All Areas</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Filter by District:</label>
+                <select id="filterDistrict" onchange="filterReports()">
+                    <option value="all">All Districts</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Filter by Status:</label>
+                <select id="filterStatus" onchange="filterReports()">
+                    <option value="all">All Status</option>
+                    <option value="pending">⏳ Pending</option>
+                    <option value="in-progress">🔄 In Progress</option>
+                    <option value="completed">✅ Completed</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Search:</label>
+                <input type="text" id="searchInput" placeholder="Search by ID, Name, Phone..." onkeyup="filterReports()">
+            </div>
+            <button onclick="exportToExcel()" class="export-btn">📥 Export to Excel</button>
+        </div>
+        
+        <!-- Map View -->
+        <div class="map-section">
+            <h3>📍 Chennai Region Map</h3>
+            <div id="staffMap" style="height: 400px; width: 100%; border-radius: 10px;"></div>
+        </div>
+        
+        <!-- Reports Table -->
+        <div class="reports-section">
+            <h3>📋 Chennai Region Reports</h3>
+            <div class="table-container">
+                <table id="reportsTable">
+                    <thead>
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Area</th>
+                            <th>Street</th>
+                            <th>Description</th>
+                            <th>Image</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsBody">
+                        <!-- Reports will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Status Update Modal -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Update Report Status</h3>
+            <div id="modalReportDetails" class="modal-details"></div>
+            <select id="newStatus" class="status-select">
+                <option value="pending">⏳ Pending</option>
+                <option value="in-progress">🔄 In Progress</option>
+            </select>
+            <textarea id="staffRemark" placeholder="Add staff remarks/comments..." rows="3"></textarea>
+            <button onclick="updateStatus()" class="update-btn">Update Status</button>
+        </div>
+    </div>
+
+    <!-- Completion Proof Modal -->
+    <div id="completionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCompletionModal()">&times;</span>
+            <h3>✅ Mark as Completed - Upload Proof</h3>
+            <div id="completionReportDetails" class="details-box"></div>
+            
+            <div class="form-group">
+                <label>Upload After-Fix Photo <span style="color: red;">* (Show tree trimmed/removed from lines)</span>:</label>
+                <input type="file" id="completionImage" accept="image/*" required onchange="previewCompletionImage()">
+                <div id="completionImagePreview" class="image-preview"></div>
+                <div id="completionValidationStatus" class="validation-status" style="display: none;"></div>
+                <small class="hint">📸 Upload photo showing the issue has been fixed (tree no longer touching lines)</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Staff Work Remarks:</label>
+                <textarea id="completionRemark" rows="3" placeholder="Describe what work was done..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Work Completed Date & Time:</label>
+                <input type="datetime-local" id="completionDate" class="datetime-input">
+            </div>
+            
+            <div class="button-group">
+                <button onclick="submitCompletion()" class="complete-btn" disabled>✅ Mark as Completed</button>
+                <button onclick="closeCompletionModal()" class="cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Proof Modal -->
+    <div id="proofModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeProofModal()">&times;</span>
+            <h3>📸 Staff Completion Report</h3>
+            <div id="proofDetails" class="proof-details"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="closeProofModal()" class="close-btn">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js');
+        });
+      }
+    </script>
+</body>
+</html>
